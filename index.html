@@ -297,11 +297,11 @@
 
   <!-- Modal: Edit Individual Worker Schedule -->
   <div id="modal-schedule" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-slate-900">Edit Schedule — Employee <span id="modal-sched-emp-id" class="text-indigo-600"></span></h3>
-          <p class="text-xs text-slate-500">Customize working days, shift type, shift time, and monthly dates for this worker only.</p>
+          <p class="text-xs text-slate-500">Customize working days and shift time for this worker only.</p>
         </div>
         <button id="btn-close-sched" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -309,19 +309,12 @@
           </svg>
         </button>
       </div>
-      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+      <div class="p-5 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Working Days</label>
           <div id="modal-days-container" class="flex flex-wrap gap-2"></div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label for="modal-shift-type" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Shift Type</label>
-            <select id="modal-shift-type" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="day">Day Shift</option>
-              <option value="night">Night Shift</option>
-            </select>
-          </div>
+        <div class="grid grid-cols-2 gap-4">
           <div>
             <label for="modal-start" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Shift Start</label>
             <input id="modal-start" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -331,32 +324,12 @@
             <input id="modal-end" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
-
-        <!-- Worker-wise Monthly Working Days & Day/Night Shift Calendar -->
-        <div class="pt-3 border-t border-slate-200/80 space-y-2">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide">Monthly Working Days &amp; Day/Night Calendar</label>
-              <p class="text-[11px] text-slate-500">Click any date to cycle: <strong>Day (☀️)</strong> → <strong>Night (🌙)</strong> → <strong>Off</strong> for this worker only.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Day: <span id="modal-cal-day-count">0</span></span>
-              <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">Night: <span id="modal-cal-night-count">0</span></span>
-              <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Off: <span id="modal-cal-off-count">0</span></span>
-              <button id="btn-modal-cal-reset" type="button" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium transition">Reset</button>
-            </div>
-          </div>
-          <div id="modal-monthly-calendar-grid" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
-            <p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure worker dates.</p>
-          </div>
-        </div>
-
         <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
           <input id="modal-offday-ot" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
           Count all hours worked on non-working days as OT
         </label>
       </div>
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
         <button id="btn-reset-sched" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
           Reset to Default
         </button>
@@ -1636,93 +1609,18 @@
     }
 
     // --- Modal: Edit Individual Worker Schedule ---
-    let draftModalDateOverrides = {}; // { 'YYYY-MM-DD': 'day' | 'night' | 'off' }
-
-    function renderModalMonthlyCalendar() {
-      const grid = document.getElementById('modal-monthly-calendar-grid');
-      if (!grid) return;
-      if (!state.allDates.length) {
-        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure worker dates.</p>';
-        document.getElementById('modal-cal-day-count').textContent = '0';
-        document.getElementById('modal-cal-night-count').textContent = '0';
-        document.getElementById('modal-cal-off-count').textContent = '0';
-        return;
-      }
-
-      const previewCfg = {
-        days: getSelectedDaysFromContainer('modal-days-container'),
-        shiftType: document.getElementById('modal-shift-type')?.value === 'night' ? 'night' : 'day',
-        dateOverrides: draftModalDateOverrides
-      };
-
-      let dayCount = 0;
-      let nightCount = 0;
-      let offCount = 0;
-      grid.innerHTML = '';
-
-      state.allDates.forEach(dateKey => {
-        const dow = getDayOfWeek(dateKey);
-        const dayShort = DAY_NAMES_BY_INDEX[dow];
-        const [, mm, dd] = dateKey.split('-');
-        const shiftType = getShiftForDate(dateKey, previewCfg);
-
-        if (shiftType === 'day') dayCount++;
-        else if (shiftType === 'night') nightCount++;
-        else offCount++;
-
-        const styles = {
-          day: 'bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 shadow-xs',
-          night: 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-700 shadow-xs',
-          off: 'bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100'
-        };
-        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : 'Off';
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → Off)`;
-        btn.className = `px-2 py-1 rounded-lg border text-center transition min-w-[52px] cursor-pointer ${styles[shiftType]}`;
-        btn.innerHTML = `
-          <div class="text-[9px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
-          <div class="text-[11px] font-bold leading-tight">${dd}/${mm}</div>
-          <div class="text-[8px] font-semibold leading-none mt-0.5">${shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : 'Off'}</div>
-        `;
-        btn.addEventListener('click', () => {
-          const nextShift = shiftType === 'day' ? 'night' : shiftType === 'night' ? 'off' : 'day';
-          draftModalDateOverrides[dateKey] = nextShift;
-          renderModalMonthlyCalendar();
-        });
-        grid.appendChild(btn);
-      });
-
-      document.getElementById('modal-cal-day-count').textContent = String(dayCount);
-      document.getElementById('modal-cal-night-count').textContent = String(nightCount);
-      document.getElementById('modal-cal-off-count').textContent = String(offCount);
-    }
-
     function openScheduleModal(empId) {
       state.editingEmpId = empId;
       const cfg = getWorkerConfig(empId);
-      const shiftType = cfg.shiftType === 'night' ? 'night' : 'day';
-      draftModalDateOverrides = cfg.dateOverrides ? { ...cfg.dateOverrides } : {};
       document.getElementById('modal-sched-emp-id').textContent = empId;
       renderDayCheckboxes('modal-days-container', cfg.days, 'modal');
-      document.getElementById('modal-shift-type').value = shiftType;
-      document.getElementById('modal-start').value = cfg.start || (shiftType === 'night' ? (state.globalConfig.nightStart || '20:00') : (state.globalConfig.start || '08:00'));
-      document.getElementById('modal-end').value = cfg.end || (shiftType === 'night' ? (state.globalConfig.nightEnd || '05:00') : (state.globalConfig.end || '17:00'));
+      document.getElementById('modal-start').value = cfg.start;
+      document.getElementById('modal-end').value = cfg.end;
       document.getElementById('modal-offday-ot').checked = Boolean(cfg.offDayAsOt);
-      renderModalMonthlyCalendar();
 
       const modal = document.getElementById('modal-schedule');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-    }
-
-    function closeScheduleModal() {
-      const modal = document.getElementById('modal-schedule');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      state.editingEmpId = null;
-      draftModalDateOverrides = {};
     }
 
     function closeScheduleModal() {
@@ -1982,32 +1880,12 @@
 
       document.getElementById('btn-close-sched').addEventListener('click', closeScheduleModal);
       document.getElementById('btn-cancel-sched').addEventListener('click', closeScheduleModal);
-      document.getElementById('modal-shift-type').addEventListener('change', (e) => {
-        if (e.target.value === 'night') {
-          document.getElementById('modal-start').value = state.globalConfig.nightStart || '20:00';
-          document.getElementById('modal-end').value = state.globalConfig.nightEnd || '05:00';
-        } else {
-          document.getElementById('modal-start').value = state.globalConfig.start || '08:00';
-          document.getElementById('modal-end').value = state.globalConfig.end || '17:00';
-        }
-        renderModalMonthlyCalendar();
-      });
-      document.getElementById('modal-days-container').addEventListener('change', () => {
-        renderModalMonthlyCalendar();
-      });
-      document.getElementById('btn-modal-cal-reset').addEventListener('click', () => {
-        draftModalDateOverrides = {};
-        renderModalMonthlyCalendar();
-      });
       document.getElementById('btn-save-sched').addEventListener('click', () => {
         if (!state.editingEmpId) return;
-        const shiftType = document.getElementById('modal-shift-type').value === 'night' ? 'night' : 'day';
         state.customConfigs[state.editingEmpId] = {
           days: getSelectedDaysFromContainer('modal-days-container'),
-          shiftType: shiftType,
-          start: document.getElementById('modal-start').value || (shiftType === 'night' ? '20:00' : '08:00'),
-          end: document.getElementById('modal-end').value || (shiftType === 'night' ? '05:00' : '17:00'),
-          dateOverrides: { ...draftModalDateOverrides },
+          start: document.getElementById('modal-start').value || '08:00',
+          end: document.getElementById('modal-end').value || '17:00',
           offDayAsOt: document.getElementById('modal-offday-ot').checked
         };
         const id = state.editingEmpId;
