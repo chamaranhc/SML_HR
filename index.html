@@ -67,12 +67,6 @@
           Upload Excel
           <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
         </label>
-        <button id="btn-load-sample" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Sample Data
-        </button>
         <button id="btn-export-csv" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -211,17 +205,32 @@
           </label>
         </div>
         <div id="monthly-calendar-grid" class="flex flex-wrap gap-2">
-          <p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to select specific month working days and day/night shifts.</p>
+          <p class="text-xs text-slate-400">Upload an Excel file to select specific month working days and day/night shifts.</p>
         </div>
       </div>
     </section>
 
     <!-- Workers Summary Table -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- View Tabs: Worker Summary vs Day-by-Day Attendance -->
+      <div class="px-5 pt-3 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="tab-worker-summary" type="button" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white transition">
+            Worker Summary
+          </button>
+          <button id="tab-daily-summary" type="button" class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition">
+            Day-by-Day Attendance
+          </button>
+        </div>
+        <button id="btn-export-daily-excel" type="button" class="mb-2 hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+          Export Daily Excel
+        </button>
+      </div>
+
       <div class="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">Worker Attendance, Leaves &amp; OT Summary</h2>
-          <p class="text-xs text-slate-500">Select working days/time per worker using <strong>Edit Schedule</strong>, or click <strong>Logs</strong> to inspect daily In/Out punches.</p>
+          <h2 id="main-table-title" class="text-base font-semibold text-slate-900">Worker Attendance, Leaves &amp; OT Summary</h2>
+          <p id="main-table-subtitle" class="text-xs text-slate-500">Select working days/time per worker using <strong>Edit Schedule</strong>, or click <strong>Logs</strong> to inspect daily In/Out punches.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative">
@@ -256,40 +265,77 @@
         </button>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-sm">
-          <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500">
-            <tr>
-              <th class="px-4 py-3 text-left whitespace-nowrap">Employee ID</th>
-              <th class="px-4 py-3 text-left whitespace-nowrap">Working Schedule</th>
-              <th class="px-4 py-3 text-center whitespace-nowrap">Present</th>
-              <th class="px-4 py-3 text-center whitespace-nowrap">Leaves</th>
-              <th class="px-4 py-3 text-center whitespace-nowrap">Late</th>
-              <th class="px-4 py-3 text-center whitespace-nowrap">Early Out</th>
-              <th class="px-4 py-3 text-center whitespace-nowrap">Off-Day Work</th>
-              <th class="px-4 py-3 text-right whitespace-nowrap">Regular OT</th>
-              <th class="px-4 py-3 text-right whitespace-nowrap">Off-Day OT</th>
-              <th class="px-4 py-3 text-right whitespace-nowrap">Total OT (hrs)</th>
-              <th class="px-4 py-3 text-right whitespace-nowrap">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="workers-table-body" class="divide-y divide-slate-100 bg-white">
-            <tr>
-              <td colspan="11" class="px-6 py-12 text-center text-slate-400">
-                Upload your Excel file or click <strong>Sample Data</strong> to view attendance calculations.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Worker Summary View -->
+      <div id="view-worker-summary">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500">
+              <tr>
+                <th class="px-4 py-3 text-left whitespace-nowrap">Employee ID</th>
+                <th class="px-4 py-3 text-left whitespace-nowrap">Working Schedule</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Present</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Leaves</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Late</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Early Out</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Off-Day Work</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Regular OT</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Off-Day OT</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Total OT (hrs)</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="workers-table-body" class="divide-y divide-slate-100 bg-white">
+              <tr>
+                <td colspan="11" class="px-6 py-12 text-center text-slate-400">
+                  Upload your Excel file to view attendance calculations.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
+          <span id="pagination-info">Showing 0 workers</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-prev-page" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">Previous</button>
+            <span id="page-indicator" class="font-medium">Page 1 of 1</span>
+            <button id="btn-next-page" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Pagination Controls -->
-      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
-        <span id="pagination-info">Showing 0 workers</span>
-        <div class="flex items-center gap-2">
-          <button id="btn-prev-page" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">Previous</button>
-          <span id="page-indicator" class="font-medium">Page 1 of 1</span>
-          <button id="btn-next-page" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">Next</button>
+      <!-- Day-by-Day Attendance List Summary View -->
+      <div id="view-daily-summary" class="hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-xs uppercase font-semibold text-slate-500">
+              <tr>
+                <th class="px-4 py-3 text-left whitespace-nowrap">Date</th>
+                <th class="px-4 py-3 text-left whitespace-nowrap">Day</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Total Workers</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Scheduled</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Present</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Leaves</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Late</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Early Out</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Single Punch</th>
+                <th class="px-4 py-3 text-center whitespace-nowrap">Off-Day Work</th>
+                <th class="px-4 py-3 text-right whitespace-nowrap">Total OT (hrs)</th>
+              </tr>
+            </thead>
+            <tbody id="daily-summary-table-body" class="divide-y divide-slate-100 bg-white">
+              <tr>
+                <td colspan="11" class="px-6 py-12 text-center text-slate-400">
+                  Upload your Excel file to view day-by-day attendance summary.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
+          <span id="daily-summary-info">Showing 0 days</span>
+          <span class="text-slate-400">Filtered by active Group, Employee ID &amp; Search</span>
         </div>
       </div>
     </section>
@@ -297,11 +343,11 @@
 
   <!-- Modal: Edit Individual Worker Schedule -->
   <div id="modal-schedule" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold text-slate-900">Edit Schedule — Employee <span id="modal-sched-emp-id" class="text-indigo-600"></span></h3>
-          <p class="text-xs text-slate-500">Customize working days and shift time for this worker only.</p>
+          <p class="text-xs text-slate-500">Customize working days, shift type, shift time, and monthly dates for this worker only.</p>
         </div>
         <button id="btn-close-sched" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -309,12 +355,19 @@
           </svg>
         </button>
       </div>
-      <div class="p-5 space-y-4">
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Working Days</label>
           <div id="modal-days-container" class="flex flex-wrap gap-2"></div>
         </div>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="modal-shift-type" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Shift Type</label>
+            <select id="modal-shift-type" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="day">Day Shift</option>
+              <option value="night">Night Shift</option>
+            </select>
+          </div>
           <div>
             <label for="modal-start" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Shift Start</label>
             <input id="modal-start" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -324,12 +377,32 @@
             <input id="modal-end" type="time" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
-        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+
+        <!-- Worker-wise Monthly Working Days & Day/Night Shift Calendar -->
+        <div class="pt-3 border-t border-slate-200/80 space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide">Worker Monthly Working Days &amp; Day/Night Calendar</label>
+              <p class="text-[11px] text-slate-500">Click any date to cycle: <strong>Day (☀️)</strong> → <strong>Night (🌙)</strong> → <strong>Off</strong> for this worker only.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Day: <span id="modal-cal-day-count">0</span></span>
+              <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">Night: <span id="modal-cal-night-count">0</span></span>
+              <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Off: <span id="modal-cal-off-count">0</span></span>
+              <button id="btn-modal-cal-reset" type="button" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium transition">Reset</button>
+            </div>
+          </div>
+          <div id="modal-monthly-calendar-grid" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure worker dates.</p>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer pt-1">
           <input id="modal-offday-ot" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
           Count all hours worked on non-working days as OT
         </label>
       </div>
-      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
         <button id="btn-reset-sched" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
           Reset to Default
         </button>
@@ -337,6 +410,40 @@
           <button id="btn-cancel-sched" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-100">Cancel</button>
           <button id="btn-save-sched" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm">Save Changes</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manually Add Punch Time -->
+  <div id="modal-add-punch" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Add / Edit In &amp; Out Punch</h3>
+          <p class="text-xs text-slate-500">Employee <span id="manual-punch-emp" class="font-semibold text-indigo-600"></span> • <span id="manual-punch-date" class="font-semibold"></span></p>
+        </div>
+        <button id="btn-close-manual-punch" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="manual-punch-in" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">First In (24h)</label>
+            <input id="manual-punch-in" type="time" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="manual-punch-out" class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Last Out (24h)</label>
+            <input id="manual-punch-out" type="time" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <p id="manual-punch-hint" class="text-[11px] text-slate-400">Enter both First In and Last Out (or just one) to update this day's record.</p>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="btn-cancel-manual-punch" type="button" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-100">Cancel</button>
+        <button id="btn-save-manual-punch" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm">Save Punches</button>
       </div>
     </div>
   </div>
@@ -369,6 +476,7 @@
               <th class="px-4 py-3 text-right">Early (m)</th>
               <th class="px-4 py-3 text-right">Worked (hrs)</th>
               <th class="px-4 py-3 text-right">OT (hrs)</th>
+              <th class="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody id="modal-logs-body" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -483,7 +591,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCJjDrmnZJWpu5NttAVBKJJnzypPZLoAfU",
@@ -498,7 +606,11 @@
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'sml-hr';
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = getFirestore(app);
+    // Use long polling to avoid WebChannel connection drops in iframes/restricted networks
+    const db = initializeFirestore(app, {
+      experimentalForceLongPolling: true,
+      useFetchStreams: false
+    });
 
     let currentUser = null;
     let unsubscribeSettings = null;
@@ -603,24 +715,12 @@
               document.getElementById('global-grace').value = state.globalConfig.graceMins || 0;
               renderDayCheckboxes('global-days-container', state.globalConfig.days, 'global');
             }
-            if (Array.isArray(data.offDates)) {
-              state.offDates = new Set(data.offDates);
-            }
-            if (Array.isArray(data.forcedWorkDates)) {
-              state.forcedWorkDates = new Set(data.forcedWorkDates);
-            }
-            if (Array.isArray(data.nightDates)) {
-              state.nightDates = new Set(data.nightDates);
-            }
-            if (data.customConfigs && typeof data.customConfigs === 'object') {
-              state.customConfigs = data.customConfigs;
-            }
-            if (data.employeeGroups && typeof data.employeeGroups === 'object') {
-              state.employeeGroups = data.employeeGroups;
-            }
-            if (data.groupConfigs && typeof data.groupConfigs === 'object') {
-              state.groupConfigs = data.groupConfigs;
-            }
+            if (Array.isArray(data.offDates)) state.offDates = new Set(data.offDates);
+            if (Array.isArray(data.forcedWorkDates)) state.forcedWorkDates = new Set(data.forcedWorkDates);
+            if (Array.isArray(data.nightDates)) state.nightDates = new Set(data.nightDates);
+            if (data.customConfigs && typeof data.customConfigs === 'object') state.customConfigs = data.customConfigs;
+            if (data.employeeGroups && typeof data.employeeGroups === 'object') state.employeeGroups = data.employeeGroups;
+            if (data.groupConfigs && typeof data.groupConfigs === 'object') state.groupConfigs = data.groupConfigs;
             renderGroupTabs();
             renderMonthlyCalendar();
             recalculateAll();
@@ -629,7 +729,7 @@
         },
         (err) => {
           console.error('Settings sync error:', err);
-          updateCloudBadge('Sync Error', 'bg-rose-500');
+          updateCloudBadge(err.code === 'unavailable' ? 'Offline Mode' : 'Sync Error', err.code === 'unavailable' ? 'bg-slate-400' : 'bg-rose-500');
         }
       );
 
@@ -652,29 +752,35 @@
           const mergedMap = {};
           for (let i = 0; i < chunkCount; i++) {
             const chunkRef = doc(db, 'artifacts', appId, 'public', 'data', 'sml_attendance_chunks', `chunk_${i}`);
-            const unsub = onSnapshot(chunkRef, (chunkSnap) => {
-              if (!chunkSnap.exists()) return;
-              try {
-                const parsed = JSON.parse(chunkSnap.data().dataJson || '{}');
-                Object.assign(mergedMap, parsed);
-                state.dailyMap = { ...state.dailyMap, ...mergedMap };
-                document.getElementById('file-status-text').innerHTML =
-                  `Synced <strong>${meta.sourceLabel || 'Cloud Data'}</strong> • ${state.rawPunchesCount.toLocaleString()} punches • ${state.employees.length} workers • ${state.allDates[0] || ''} to ${state.allDates[state.allDates.length - 1] || ''} (${state.allDates.length} days)`;
-                document.getElementById('btn-export-csv').disabled = state.employees.length === 0;
-                populateEmployeeIdSelect();
-                renderGroupTabs();
-                renderMonthlyCalendar();
-                recalculateAll();
-              } catch (e) {
-                console.error('Chunk parse error:', e);
+            const unsub = onSnapshot(
+              chunkRef,
+              (chunkSnap) => {
+                if (!chunkSnap.exists()) return;
+                try {
+                  const parsed = JSON.parse(chunkSnap.data().dataJson || '{}');
+                  Object.assign(mergedMap, parsed);
+                  state.dailyMap = { ...state.dailyMap, ...mergedMap };
+                  document.getElementById('file-status-text').innerHTML =
+                    `Synced <strong>${meta.sourceLabel || 'Cloud Data'}</strong> • ${state.rawPunchesCount.toLocaleString()} punches • ${state.employees.length} workers • ${state.allDates[0] || ''} to ${state.allDates[state.allDates.length - 1] || ''} (${state.allDates.length} days)`;
+                  document.getElementById('btn-export-csv').disabled = state.employees.length === 0;
+                  populateEmployeeIdSelect();
+                  renderGroupTabs();
+                  renderMonthlyCalendar();
+                  recalculateAll();
+                } catch (e) {
+                  console.error('Chunk parse error:', e);
+                }
+              },
+              (err) => {
+                console.error('Chunk sync error:', err);
               }
-            });
+            );
             chunkUnsubs.push(unsub);
           }
         },
         (err) => {
           console.error('Attendance sync error:', err);
-          updateCloudBadge('Sync Error', 'bg-rose-500');
+          updateCloudBadge(err.code === 'unavailable' ? 'Offline Mode' : 'Sync Error', err.code === 'unavailable' ? 'bg-slate-400' : 'bg-rose-500');
         }
       );
     }
@@ -727,8 +833,10 @@
       employeeGroups: {},
       groupConfigs: {},         // { groupName: { days, shiftType: 'day' | 'night', start, end } }
       activeGroup: '',
+      activeTab: 'workers',     // 'workers' | 'daily'
       summaries: [],
       filteredSummaries: [],
+      dailySummaries: [],
       currentPage: 1,
       pageSize: 25,
       editingEmpId: null
@@ -1456,7 +1564,10 @@
               if (cfg.otMode === 'after_end') {
                 dayOt = Math.max(0, effLast - shiftEndMins);
               } else {
-                dayOt = Math.max(0, workedMins - shiftDurationMins);
+                // Exclude early arrivals by counting worked time from Shift Start at earliest
+                const billableStart = Math.max(effFirst, shiftStartMins);
+                const billableWorkedMins = Math.max(0, effLast - billableStart);
+                dayOt = Math.max(0, billableWorkedMins - shiftDurationMins);
               }
               if (dayOt > graceMins) {
                 regOtMins += dayOt;
@@ -1534,6 +1645,167 @@
       if (state.currentPage > totalPages) state.currentPage = totalPages;
 
       renderTable();
+      renderDailySummaryTable();
+    }
+
+    function computeDailySummaries() {
+      if (!state.allDates.length || !state.filteredSummaries.length) return [];
+
+      return state.allDates.map(dateKey => {
+        const dow = getDayOfWeek(dateKey);
+        let scheduled = 0;
+        let present = 0;
+        let leaves = 0;
+        let late = 0;
+        let earlyOut = 0;
+        let singlePunch = 0;
+        let offDayWork = 0;
+        let totalOtMins = 0;
+
+        state.filteredSummaries.forEach(s => {
+          const cfg = s.cfg;
+          const graceMins = cfg.graceMins || 0;
+          const empDaily = state.dailyMap[s.empId] || {};
+          const { shiftType, startMins: shiftStartMins, endMins: shiftEndMins, durationMins: shiftDurationMins } = getEffectiveShiftTimes(dateKey, cfg);
+          const isWorkingDay = shiftType !== 'off';
+          const entry = getEffectiveEntryForDate(empDaily, dateKey, shiftType);
+
+          if (isWorkingDay) scheduled++;
+
+          if (entry) {
+            let effFirst = entry.first;
+            let effLast = entry.last;
+            if (shiftType === 'night' && effLast < effFirst) effLast += 1440;
+
+            if (isWorkingDay) {
+              present++;
+              if (effFirst > shiftStartMins + graceMins) late++;
+            } else {
+              offDayWork++;
+            }
+
+            if (entry.count === 1 || effLast <= effFirst) {
+              singlePunch++;
+              return;
+            }
+
+            const workedMins = effLast - effFirst;
+            if (!isWorkingDay) {
+              if (cfg.offDayAsOt && workedMins > graceMins) totalOtMins += workedMins;
+            } else {
+              if (effLast < shiftEndMins - graceMins) earlyOut++;
+              const billableStart = Math.max(effFirst, shiftStartMins);
+              const billableWorkedMins = Math.max(0, effLast - billableStart);
+              const dayOt = cfg.otMode === 'after_end'
+                ? Math.max(0, effLast - shiftEndMins)
+                : Math.max(0, billableWorkedMins - shiftDurationMins);
+              if (dayOt > graceMins) totalOtMins += dayOt;
+            }
+          } else if (isWorkingDay) {
+            leaves++;
+          }
+        });
+
+        return {
+          dateKey,
+          dayName: DAY_NAMES_BY_INDEX[dow],
+          totalWorkers: state.filteredSummaries.length,
+          scheduled,
+          present,
+          leaves,
+          late,
+          earlyOut,
+          singlePunch,
+          offDayWork,
+          totalOtHrs: totalOtMins / 60
+        };
+      });
+    }
+
+    function renderDailySummaryTable() {
+      const tbody = document.getElementById('daily-summary-table-body');
+      const infoEl = document.getElementById('daily-summary-info');
+      if (!tbody) return;
+
+      state.dailySummaries = computeDailySummaries();
+
+      if (!state.dailySummaries.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="px-6 py-10 text-center text-slate-400">${
+          state.employees.length === 0
+            ? 'Upload your Excel file or click <strong>Sample Data</strong> to view day-by-day attendance summary.'
+            : 'No records match the current search/filter.'
+        }</td></tr>`;
+        if (infoEl) infoEl.textContent = 'Showing 0 days';
+        return;
+      }
+
+      tbody.innerHTML = state.dailySummaries.map(d => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">${d.dateKey}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${d.dayName}</td>
+          <td class="px-4 py-3 text-center text-slate-600">${d.totalWorkers}</td>
+          <td class="px-4 py-3 text-center font-medium text-slate-700">${d.scheduled}</td>
+          <td class="px-4 py-3 text-center font-semibold text-emerald-600">${d.present}</td>
+          <td class="px-4 py-3 text-center font-semibold ${d.leaves > 0 ? 'text-rose-600' : 'text-slate-400'}">${d.leaves}</td>
+          <td class="px-4 py-3 text-center font-semibold ${d.late > 0 ? 'text-amber-600' : 'text-slate-400'}">${d.late}</td>
+          <td class="px-4 py-3 text-center font-semibold ${d.earlyOut > 0 ? 'text-orange-600' : 'text-slate-400'}">${d.earlyOut}</td>
+          <td class="px-4 py-3 text-center font-semibold ${d.singlePunch > 0 ? 'text-amber-700' : 'text-slate-400'}">${d.singlePunch}</td>
+          <td class="px-4 py-3 text-center font-medium text-indigo-600">${d.offDayWork}</td>
+          <td class="px-4 py-3 text-right font-bold text-indigo-600">${d.totalOtHrs.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      if (infoEl) infoEl.textContent = `Showing ${state.dailySummaries.length} days`;
+    }
+
+    function switchMainTab(tab) {
+      state.activeTab = tab;
+      const isWorkers = tab === 'workers';
+      document.getElementById('view-worker-summary').classList.toggle('hidden', !isWorkers);
+      document.getElementById('view-daily-summary').classList.toggle('hidden', isWorkers);
+      document.getElementById('btn-export-daily-excel').classList.toggle('hidden', isWorkers);
+
+      const tabW = document.getElementById('tab-worker-summary');
+      const tabD = document.getElementById('tab-daily-summary');
+      if (isWorkers) {
+        tabW.className = 'px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white transition';
+        tabD.className = 'px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition';
+        document.getElementById('main-table-title').textContent = 'Worker Attendance, Leaves & OT Summary';
+        document.getElementById('main-table-subtitle').innerHTML = 'Select working days/time per worker using <strong>Edit Schedule</strong>, or click <strong>Logs</strong> to inspect daily In/Out punches.';
+      } else {
+        tabD.className = 'px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-700 bg-white transition';
+        tabW.className = 'px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-white/60 transition';
+        document.getElementById('main-table-title').textContent = 'Day-by-Day Attendance List Summary';
+        document.getElementById('main-table-subtitle').textContent = 'Daily totals for Present, Leaves, Late, Early Out, Single Punch, Off-Day Work, and OT Hours.';
+        renderDailySummaryTable();
+      }
+    }
+
+    function exportDailySummaryExcel() {
+      if (!state.dailySummaries.length) {
+        showToast('No daily summary records to export.', 'warning');
+        return;
+      }
+      const headers = ['Date', 'Day', 'Total Workers', 'Scheduled', 'Present', 'Leaves', 'Late', 'Early Out', 'Single Punch', 'Off-Day Work', 'Total OT (hrs)'];
+      const rows = state.dailySummaries.map(d => [
+        d.dateKey,
+        d.dayName,
+        d.totalWorkers,
+        d.scheduled,
+        d.present,
+        d.leaves,
+        d.late,
+        d.earlyOut,
+        d.singlePunch,
+        d.offDayWork,
+        Number(d.totalOtHrs.toFixed(2))
+      ]);
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Day-by-Day Summary');
+      const activeGroupSlug = (state.activeGroup || 'All_Groups').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      XLSX.writeFile(wb, `SML_Daily_Attendance_${activeGroupSlug}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast(`Exported ${state.dailySummaries.length} days to Excel.`, 'success');
     }
 
     function formatDaysShort(daysArr) {
@@ -1609,18 +1881,93 @@
     }
 
     // --- Modal: Edit Individual Worker Schedule ---
+    let draftModalDateOverrides = {}; // { 'YYYY-MM-DD': 'day' | 'night' | 'off' }
+
+    function renderModalMonthlyCalendar() {
+      const grid = document.getElementById('modal-monthly-calendar-grid');
+      if (!grid) return;
+      if (!state.allDates.length) {
+        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure worker dates.</p>';
+        document.getElementById('modal-cal-day-count').textContent = '0';
+        document.getElementById('modal-cal-night-count').textContent = '0';
+        document.getElementById('modal-cal-off-count').textContent = '0';
+        return;
+      }
+
+      const previewCfg = {
+        days: getSelectedDaysFromContainer('modal-days-container'),
+        shiftType: document.getElementById('modal-shift-type')?.value === 'night' ? 'night' : 'day',
+        dateOverrides: draftModalDateOverrides
+      };
+
+      let dayCount = 0;
+      let nightCount = 0;
+      let offCount = 0;
+      grid.innerHTML = '';
+
+      state.allDates.forEach(dateKey => {
+        const dow = getDayOfWeek(dateKey);
+        const dayShort = DAY_NAMES_BY_INDEX[dow];
+        const [, mm, dd] = dateKey.split('-');
+        const shiftType = getShiftForDate(dateKey, previewCfg);
+
+        if (shiftType === 'day') dayCount++;
+        else if (shiftType === 'night') nightCount++;
+        else offCount++;
+
+        const styles = {
+          day: 'bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 shadow-xs',
+          night: 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-700 shadow-xs',
+          off: 'bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100'
+        };
+        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : 'Off';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → Off)`;
+        btn.className = `px-2 py-1 rounded-lg border text-center transition min-w-[52px] cursor-pointer ${styles[shiftType]}`;
+        btn.innerHTML = `
+          <div class="text-[9px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
+          <div class="text-[11px] font-bold leading-tight">${dd}/${mm}</div>
+          <div class="text-[8px] font-semibold leading-none mt-0.5">${shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : 'Off'}</div>
+        `;
+        btn.addEventListener('click', () => {
+          const nextShift = shiftType === 'day' ? 'night' : shiftType === 'night' ? 'off' : 'day';
+          draftModalDateOverrides[dateKey] = nextShift;
+          renderModalMonthlyCalendar();
+        });
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('modal-cal-day-count').textContent = String(dayCount);
+      document.getElementById('modal-cal-night-count').textContent = String(nightCount);
+      document.getElementById('modal-cal-off-count').textContent = String(offCount);
+    }
+
     function openScheduleModal(empId) {
       state.editingEmpId = empId;
       const cfg = getWorkerConfig(empId);
+      const shiftType = cfg.shiftType === 'night' ? 'night' : 'day';
+      draftModalDateOverrides = cfg.dateOverrides ? { ...cfg.dateOverrides } : {};
       document.getElementById('modal-sched-emp-id').textContent = empId;
       renderDayCheckboxes('modal-days-container', cfg.days, 'modal');
-      document.getElementById('modal-start').value = cfg.start;
-      document.getElementById('modal-end').value = cfg.end;
+      document.getElementById('modal-shift-type').value = shiftType;
+      document.getElementById('modal-start').value = cfg.start || (shiftType === 'night' ? (state.globalConfig.nightStart || '20:00') : (state.globalConfig.start || '08:00'));
+      document.getElementById('modal-end').value = cfg.end || (shiftType === 'night' ? (state.globalConfig.nightEnd || '05:00') : (state.globalConfig.end || '17:00'));
       document.getElementById('modal-offday-ot').checked = Boolean(cfg.offDayAsOt);
+      renderModalMonthlyCalendar();
 
       const modal = document.getElementById('modal-schedule');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function closeScheduleModal() {
+      const modal = document.getElementById('modal-schedule');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.editingEmpId = null;
+      draftModalDateOverrides = {};
     }
 
     function closeScheduleModal() {
@@ -1681,9 +2028,11 @@
                 const earlyMins = Math.round(shiftEndMins - entry.last);
                 earlyStr = `<span class="text-orange-600 font-semibold">${earlyMins}</span>`;
               }
+              const billableStart = Math.max(entry.first, shiftStartMins);
+              const billableWorkedMins = Math.max(0, entry.last - billableStart);
               dayOt = cfg.otMode === 'after_end'
                 ? Math.max(0, entry.last - shiftEndMins)
-                : Math.max(0, workedMins - shiftDurationMins);
+                : Math.max(0, billableWorkedMins - shiftDurationMins);
               if (dayOt <= graceMins) dayOt = 0;
             }
             otStr = (dayOt / 60).toFixed(2);
@@ -1708,6 +2057,11 @@
             <td class="px-4 py-2.5 text-right text-xs">${earlyStr}</td>
             <td class="px-4 py-2.5 text-right text-slate-700">${workedStr}</td>
             <td class="px-4 py-2.5 text-right font-semibold text-indigo-600">${otStr}</td>
+            <td class="px-4 py-2.5 text-right whitespace-nowrap">
+              <button type="button" onclick="openAddPunchModal('${empId}', '${dateKey}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                + Add Punch
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -1715,6 +2069,113 @@
       const modal = document.getElementById('modal-logs');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    // --- Modal: Manually Add / Edit In & Out Punch ---
+    let manualPunchTarget = { empId: null, dateKey: null };
+
+    function openAddPunchModal(empId, dateKey) {
+      manualPunchTarget = { empId, dateKey };
+      document.getElementById('manual-punch-emp').textContent = empId;
+      document.getElementById('manual-punch-date').textContent = dateKey;
+
+      const cfg = getWorkerConfig(empId);
+      const existing = state.dailyMap[empId] && state.dailyMap[empId][dateKey];
+      const inInput = document.getElementById('manual-punch-in');
+      const outInput = document.getElementById('manual-punch-out');
+      const hintEl = document.getElementById('manual-punch-hint');
+
+      if (existing) {
+        if (existing.count === 1) {
+          // Pre-fill the single existing punch in the most likely slot (In if morning, Out if afternoon/evening)
+          if (existing.first < 720) {
+            inInput.value = existing.firstStr;
+            outInput.value = cfg.end || '17:00:00';
+          } else {
+            inInput.value = cfg.start || '08:00:00';
+            outInput.value = existing.firstStr;
+          }
+          hintEl.textContent = `Current single punch: ${existing.firstStr}. Edit First In & Last Out and click Save Punches.`;
+        } else {
+          inInput.value = existing.firstStr;
+          outInput.value = existing.lastStr;
+          hintEl.textContent = `Current punches: ${existing.firstStr} – ${existing.lastStr} (${existing.count}).`;
+        }
+      } else {
+        inInput.value = cfg.start || '08:00:00';
+        outInput.value = cfg.end || '17:00:00';
+        hintEl.textContent = 'No punches recorded for this date yet. Enter First In and/or Last Out.';
+      }
+
+      const modal = document.getElementById('modal-add-punch');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAddPunchModal() {
+      const modal = document.getElementById('modal-add-punch');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      manualPunchTarget = { empId: null, dateKey: null };
+    }
+
+    function parseTimeInput(val) {
+      if (!val) return null;
+      const parts = val.split(':').map(Number);
+      const hh = parts[0] || 0;
+      const mm = parts[1] || 0;
+      const ss = parts[2] || 0;
+      return {
+        mins: hh * 60 + mm + ss / 60,
+        str: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
+      };
+    }
+
+    function saveManualPunch() {
+      const { empId, dateKey } = manualPunchTarget;
+      if (!empId || !dateKey) return;
+
+      const inParsed = parseTimeInput(document.getElementById('manual-punch-in').value);
+      const outParsed = parseTimeInput(document.getElementById('manual-punch-out').value);
+
+      if (!inParsed && !outParsed) {
+        showToast('Please enter at least a First In or Last Out time.', 'warning');
+        return;
+      }
+
+      if (!state.dailyMap[empId]) state.dailyMap[empId] = {};
+
+      if (inParsed && outParsed) {
+        const first = inParsed.mins <= outParsed.mins ? inParsed : outParsed;
+        const last = inParsed.mins <= outParsed.mins ? outParsed : inParsed;
+        state.dailyMap[empId][dateKey] = {
+          first: first.mins,
+          last: last.mins,
+          firstStr: first.str,
+          lastStr: last.str,
+          count: 2
+        };
+      } else {
+        const single = inParsed || outParsed;
+        state.dailyMap[empId][dateKey] = {
+          first: single.mins,
+          last: single.mins,
+          firstStr: single.str,
+          lastStr: single.str,
+          count: 1
+        };
+      }
+
+      closeAddPunchModal();
+      recalculateAll();
+      openLogsModal(empId);
+      if (window.saveAttendanceToCloud) window.saveAttendanceToCloud('Manual Update');
+      showToast(
+        inParsed && outParsed
+          ? `Saved In (${inParsed.str}) & Out (${outParsed.str}) for Employee ${empId} on ${dateKey}.`
+          : `Saved single punch (${(inParsed || outParsed).str}) for Employee ${empId} on ${dateKey}.`,
+        'success'
+      );
     }
 
     function closeLogsModal() {
@@ -1828,8 +2289,12 @@
         if (file) handleFileUpload(file);
       });
 
-      document.getElementById('btn-load-sample').addEventListener('click', loadSampleData);
+      const sampleBtn = document.getElementById('btn-load-sample');
+      if (sampleBtn) sampleBtn.addEventListener('click', loadSampleData);
       document.getElementById('btn-export-csv').addEventListener('click', exportSummaryCSV);
+      document.getElementById('tab-worker-summary').addEventListener('click', () => switchMainTab('workers'));
+      document.getElementById('tab-daily-summary').addEventListener('click', () => switchMainTab('daily'));
+      document.getElementById('btn-export-daily-excel').addEventListener('click', exportDailySummaryExcel);
 
       ['global-start', 'global-end', 'global-night-start', 'global-night-end', 'global-ot-mode', 'global-offday-ot', 'global-grace'].forEach(id => {
         const el = document.getElementById(id);
@@ -1880,12 +2345,32 @@
 
       document.getElementById('btn-close-sched').addEventListener('click', closeScheduleModal);
       document.getElementById('btn-cancel-sched').addEventListener('click', closeScheduleModal);
+      document.getElementById('modal-shift-type').addEventListener('change', (e) => {
+        if (e.target.value === 'night') {
+          document.getElementById('modal-start').value = state.globalConfig.nightStart || '20:00';
+          document.getElementById('modal-end').value = state.globalConfig.nightEnd || '05:00';
+        } else {
+          document.getElementById('modal-start').value = state.globalConfig.start || '08:00';
+          document.getElementById('modal-end').value = state.globalConfig.end || '17:00';
+        }
+        renderModalMonthlyCalendar();
+      });
+      document.getElementById('modal-days-container').addEventListener('change', () => {
+        renderModalMonthlyCalendar();
+      });
+      document.getElementById('btn-modal-cal-reset').addEventListener('click', () => {
+        draftModalDateOverrides = {};
+        renderModalMonthlyCalendar();
+      });
       document.getElementById('btn-save-sched').addEventListener('click', () => {
         if (!state.editingEmpId) return;
+        const shiftType = document.getElementById('modal-shift-type').value === 'night' ? 'night' : 'day';
         state.customConfigs[state.editingEmpId] = {
           days: getSelectedDaysFromContainer('modal-days-container'),
-          start: document.getElementById('modal-start').value || '08:00',
-          end: document.getElementById('modal-end').value || '17:00',
+          shiftType: shiftType,
+          start: document.getElementById('modal-start').value || (shiftType === 'night' ? '20:00' : '08:00'),
+          end: document.getElementById('modal-end').value || (shiftType === 'night' ? '05:00' : '17:00'),
+          dateOverrides: { ...draftModalDateOverrides },
           offDayAsOt: document.getElementById('modal-offday-ot').checked
         };
         const id = state.editingEmpId;
@@ -1906,6 +2391,11 @@
 
       document.getElementById('btn-close-logs').addEventListener('click', closeLogsModal);
       document.getElementById('btn-done-logs').addEventListener('click', closeLogsModal);
+
+      // Manual Add Punch modal listeners
+      document.getElementById('btn-close-manual-punch').addEventListener('click', closeAddPunchModal);
+      document.getElementById('btn-cancel-manual-punch').addEventListener('click', closeAddPunchModal);
+      document.getElementById('btn-save-manual-punch').addEventListener('click', saveManualPunch);
 
       // Group Tabs & Modal actions
       renderGroupTabs();
