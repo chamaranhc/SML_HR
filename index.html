@@ -175,7 +175,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-semibold text-slate-900">Monthly Working Days &amp; Day/Night Shift Calendar</h3>
-            <p class="text-xs text-slate-500">Click any date below to cycle: <strong>Day Shift (☀️)</strong> → <strong>Night Shift (🌙)</strong> → <strong>Day Off</strong>.</p>
+            <p class="text-xs text-slate-500">Click any date below to cycle: <strong>Day Shift (☀️)</strong> → <strong>Night Shift (🌙)</strong> → <strong>OT Night (⚡)</strong> → <strong>Day Off</strong>.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
@@ -183,6 +183,9 @@
             </span>
             <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">
               Night: <span id="cal-night-count">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 font-semibold">
+              OT Night: <span id="cal-night-ot-count">0</span>
             </span>
             <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold">
               Off: <span id="cal-off-count">0</span>
@@ -383,17 +386,18 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide">Worker Monthly Working Days &amp; Day/Night Calendar</label>
-              <p class="text-[11px] text-slate-500">Click any date to cycle: <strong>Day (☀️)</strong> → <strong>Night (🌙)</strong> → <strong>Off</strong> for this worker only.</p>
+              <p class="text-[11px] text-slate-500">Click any date to cycle: <strong>Day (☀️)</strong> → <strong>Night (🌙)</strong> → <strong>OT Night (⚡)</strong> → <strong>Off</strong> for this worker only.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Day: <span id="modal-cal-day-count">0</span></span>
               <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">Night: <span id="modal-cal-night-count">0</span></span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-semibold">OT Night: <span id="modal-cal-night-ot-count">0</span></span>
               <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Off: <span id="modal-cal-off-count">0</span></span>
               <button id="btn-modal-cal-reset" type="button" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium transition">Reset</button>
             </div>
           </div>
           <div id="modal-monthly-calendar-grid" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
-            <p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure worker dates.</p>
+            <p class="text-xs text-slate-400">Upload an Excel file to configure worker dates.</p>
           </div>
         </div>
 
@@ -538,17 +542,18 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wide">Group Monthly Working Days &amp; Day/Night Calendar</label>
-                <p class="text-[11px] text-slate-500">Click any date to cycle: <strong>Day (☀️)</strong> → <strong>Night (🌙)</strong> → <strong>Off</strong> for this group only.</p>
+                <p class="text-[11px] text-slate-500">Click any date to cycle: <strong>Day (☀️)</strong> → <strong>Night (🌙)</strong> → <strong>OT Night (⚡)</strong> → <strong>Off</strong> for this group only.</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Day: <span id="group-cal-day-count">0</span></span>
                 <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold">Night: <span id="group-cal-night-count">0</span></span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 font-semibold">OT Night: <span id="group-cal-night-ot-count">0</span></span>
                 <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Off: <span id="group-cal-off-count">0</span></span>
                 <button id="btn-group-cal-reset" type="button" class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-medium transition">Reset</button>
               </div>
             </div>
             <div id="group-monthly-calendar-grid" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-white rounded-xl border border-slate-200">
-              <p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure group dates.</p>
+              <p class="text-xs text-slate-400">Upload an Excel file to configure group dates.</p>
             </div>
           </div>
 
@@ -634,6 +639,7 @@
           offDates: Array.from(state.offDates),
           forcedWorkDates: Array.from(state.forcedWorkDates),
           nightDates: Array.from(state.nightDates),
+          nightOtDates: Array.from(state.nightOtDates),
           customConfigs: state.customConfigs,
           employeeGroups: state.employeeGroups,
           groupConfigs: state.groupConfigs,
@@ -718,6 +724,7 @@
             if (Array.isArray(data.offDates)) state.offDates = new Set(data.offDates);
             if (Array.isArray(data.forcedWorkDates)) state.forcedWorkDates = new Set(data.forcedWorkDates);
             if (Array.isArray(data.nightDates)) state.nightDates = new Set(data.nightDates);
+            if (Array.isArray(data.nightOtDates)) state.nightOtDates = new Set(data.nightOtDates);
             if (data.customConfigs && typeof data.customConfigs === 'object') state.customConfigs = data.customConfigs;
             if (data.employeeGroups && typeof data.employeeGroups === 'object') state.employeeGroups = data.employeeGroups;
             if (data.groupConfigs && typeof data.groupConfigs === 'object') state.groupConfigs = data.groupConfigs;
@@ -829,6 +836,7 @@
       offDates: new Set(),
       forcedWorkDates: new Set(),
       nightDates: new Set(),
+      nightOtDates: new Set(),
       customConfigs: {},
       employeeGroups: {},
       groupConfigs: {},         // { groupName: { days, shiftType: 'day' | 'night', start, end } }
@@ -866,6 +874,27 @@
       if (!str || typeof str !== 'string') return 0;
       const [h, m] = str.split(':').map(Number);
       return (h || 0) * 60 + (m || 0);
+    }
+
+    // Round OT minutes down to the nearest 15-minute block
+    function roundOtTo15Mins(mins) {
+      if (!mins || mins <= 0) return 0;
+      return Math.floor(mins / 15) * 15;
+    }
+
+    // Deduct 1 hour (60 mins) for lunch and tea time from OT Day / OT Night worked hours
+    const OT_BREAK_DEDUCTION_MINS = 60;
+    function getNetOtMinsAfterBreak(workedMins) {
+      return Math.max(0, workedMins - OT_BREAK_DEDUCTION_MINS);
+    }
+
+    // OT start threshold: Day shift from 17:30 (5:30 PM), Night shift from 04:45 AM next day
+    function getOtStartMins(shiftType, shiftStartMins) {
+      if (shiftType === 'night') {
+        const nightOtStart = timeStrToMins('04:45');
+        return nightOtStart <= shiftStartMins ? nightOtStart + 1440 : nightOtStart;
+      }
+      return timeStrToMins('17:30');
     }
 
     function formatDateKey(dateObj) {
@@ -969,6 +998,7 @@
         return cfg.dateOverrides[dateKey];
       }
       if (state.offDates.has(dateKey)) return 'off';
+      if (state.nightOtDates.has(dateKey)) return 'night_ot';
       if (state.nightDates.has(dateKey)) return 'night';
       // Respect explicit group-level shiftType ('night' or 'day') when the day is a working day
       if (state.forcedWorkDates.has(dateKey)) {
@@ -981,7 +1011,7 @@
 
     function getEffectiveShiftTimes(dateKey, cfg) {
       const shiftType = getShiftForDate(dateKey, cfg);
-      if (shiftType === 'night') {
+      if (shiftType === 'night' || shiftType === 'night_ot') {
         const useGroupTimes = cfg.shiftType === 'night';
         const startMins = timeStrToMins(useGroupTimes ? (cfg.start || '20:00') : (state.globalConfig.nightStart || '20:00'));
         let endMins = timeStrToMins(useGroupTimes ? (cfg.end || '05:00') : (state.globalConfig.nightEnd || '05:00'));
@@ -998,15 +1028,17 @@
       const grid = document.getElementById('monthly-calendar-grid');
       if (!grid) return;
       if (!state.allDates.length) {
-        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to select specific month working days and day/night shifts.</p>';
+        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file to select specific month working days and day/night shifts.</p>';
         document.getElementById('cal-day-count').textContent = '0';
         document.getElementById('cal-night-count').textContent = '0';
+        document.getElementById('cal-night-ot-count').textContent = '0';
         document.getElementById('cal-off-count').textContent = '0';
         return;
       }
 
       let dayCount = 0;
       let nightCount = 0;
+      let nightOtCount = 0;
       let offCount = 0;
       grid.innerHTML = '';
 
@@ -1018,36 +1050,47 @@
 
         if (shiftType === 'day') dayCount++;
         else if (shiftType === 'night') nightCount++;
+        else if (shiftType === 'night_ot') nightOtCount++;
         else offCount++;
 
         const styles = {
           day: 'bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 shadow-xs',
           night: 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-700 shadow-xs',
+          night_ot: 'bg-amber-500 border-amber-600 text-white hover:bg-amber-600 shadow-xs',
           off: 'bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100'
         };
-        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : 'Off';
+        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : shiftType === 'night_ot' ? '⚡ OT Night' : 'Off';
+        const shortLabel = shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : shiftType === 'night_ot' ? 'OT Ngt' : 'Off';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → Off)`;
+        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → OT Night → Off)`;
         btn.className = `px-2.5 py-1.5 rounded-xl border text-center transition min-w-[60px] cursor-pointer ${styles[shiftType]}`;
         btn.innerHTML = `
-          <div class="text-[10px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
+          <div class="text-[10px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'night_ot' ? 'text-amber-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
           <div class="text-xs font-bold leading-tight">${dd}/${mm}</div>
-          <div class="text-[9px] font-semibold mt-0.5 leading-none">${shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : 'Off'}</div>
+          <div class="text-[9px] font-semibold mt-0.5 leading-none">${shortLabel}</div>
         `;
         btn.addEventListener('click', () => {
           if (shiftType === 'day') {
             state.offDates.delete(dateKey);
+            state.nightOtDates.delete(dateKey);
             state.forcedWorkDates.add(dateKey);
             state.nightDates.add(dateKey);
           } else if (shiftType === 'night') {
+            state.nightDates.delete(dateKey);
+            state.offDates.delete(dateKey);
+            state.forcedWorkDates.add(dateKey);
+            state.nightOtDates.add(dateKey);
+          } else if (shiftType === 'night_ot') {
+            state.nightOtDates.delete(dateKey);
             state.nightDates.delete(dateKey);
             state.forcedWorkDates.delete(dateKey);
             state.offDates.add(dateKey);
           } else {
             state.offDates.delete(dateKey);
             state.nightDates.delete(dateKey);
+            state.nightOtDates.delete(dateKey);
             state.forcedWorkDates.add(dateKey);
           }
           renderMonthlyCalendar();
@@ -1059,6 +1102,7 @@
 
       document.getElementById('cal-day-count').textContent = String(dayCount);
       document.getElementById('cal-night-count').textContent = String(nightCount);
+      document.getElementById('cal-night-ot-count').textContent = String(nightOtCount);
       document.getElementById('cal-off-count').textContent = String(offCount);
     }
 
@@ -1072,7 +1116,7 @@
 
     function getEffectiveEntryForDate(empDaily, dateKey, shiftType) {
       const todayEntry = empDaily[dateKey];
-      if (shiftType !== 'night') {
+      if (shiftType !== 'night' && shiftType !== 'night_ot') {
         return todayEntry ? { ...todayEntry, isOvernightOut: false } : null;
       }
 
@@ -1187,9 +1231,10 @@
       const grid = document.getElementById('group-monthly-calendar-grid');
       if (!grid) return;
       if (!state.allDates.length) {
-        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure group dates.</p>';
+        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file to configure group dates.</p>';
         document.getElementById('group-cal-day-count').textContent = '0';
         document.getElementById('group-cal-night-count').textContent = '0';
+        document.getElementById('group-cal-night-ot-count').textContent = '0';
         document.getElementById('group-cal-off-count').textContent = '0';
         return;
       }
@@ -1202,6 +1247,7 @@
 
       let dayCount = 0;
       let nightCount = 0;
+      let nightOtCount = 0;
       let offCount = 0;
       grid.innerHTML = '';
 
@@ -1213,27 +1259,30 @@
 
         if (shiftType === 'day') dayCount++;
         else if (shiftType === 'night') nightCount++;
+        else if (shiftType === 'night_ot') nightOtCount++;
         else offCount++;
 
         const styles = {
           day: 'bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 shadow-xs',
           night: 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-700 shadow-xs',
+          night_ot: 'bg-amber-500 border-amber-600 text-white hover:bg-amber-600 shadow-xs',
           off: 'bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100'
         };
-        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : 'Off';
+        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : shiftType === 'night_ot' ? '⚡ OT Night' : 'Off';
+        const shortLabel = shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : shiftType === 'night_ot' ? 'OT Ngt' : 'Off';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → Off)`;
+        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → OT Night → Off)`;
         btn.className = `px-2 py-1 rounded-lg border text-center transition min-w-[52px] cursor-pointer ${styles[shiftType]}`;
         btn.innerHTML = `
-          <div class="text-[9px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
+          <div class="text-[9px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'night_ot' ? 'text-amber-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
           <div class="text-[11px] font-bold leading-tight">${dd}/${mm}</div>
-          <div class="text-[8px] font-semibold leading-none mt-0.5">${shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : 'Off'}</div>
+          <div class="text-[8px] font-semibold leading-none mt-0.5">${shortLabel}</div>
         `;
         btn.addEventListener('click', () => {
-          // Cycle: Day -> Night -> Off -> Day
-          const nextShift = shiftType === 'day' ? 'night' : shiftType === 'night' ? 'off' : 'day';
+          // Cycle: Day -> Night -> OT Night -> Off -> Day
+          const nextShift = shiftType === 'day' ? 'night' : shiftType === 'night' ? 'night_ot' : shiftType === 'night_ot' ? 'off' : 'day';
           draftGroupDateOverrides[dateKey] = nextShift;
           renderGroupMonthlyCalendar();
         });
@@ -1242,6 +1291,7 @@
 
       document.getElementById('group-cal-day-count').textContent = String(dayCount);
       document.getElementById('group-cal-night-count').textContent = String(nightCount);
+      document.getElementById('group-cal-night-ot-count').textContent = String(nightOtCount);
       document.getElementById('group-cal-off-count').textContent = String(offCount);
     }
 
@@ -1528,13 +1578,14 @@
 
         state.allDates.forEach(dateKey => {
           const { shiftType, startMins: shiftStartMins, endMins: shiftEndMins, durationMins: shiftDurationMins } = getEffectiveShiftTimes(dateKey, cfg);
-          const isWorkingDay = shiftType !== 'off';
+          const isNightOt = shiftType === 'night_ot';
+          const isWorkingDay = shiftType !== 'off' && !isNightOt;
           const entry = getEffectiveEntryForDate(empDaily, dateKey, shiftType);
 
           if (entry) {
             let effFirst = entry.first;
             let effLast = entry.last;
-            if (shiftType === 'night' && effLast < effFirst) {
+            if ((shiftType === 'night' || shiftType === 'night_ot') && effLast < effFirst) {
               effLast += 1440;
             }
             if (isWorkingDay) {
@@ -1552,9 +1603,13 @@
             }
 
             const workedMins = effLast - effFirst;
-            if (!isWorkingDay) {
+            if (isNightOt) {
+              if (workedMins > graceMins) {
+                offOtMins += roundOtTo15Mins(getNetOtMinsAfterBreak(workedMins));
+              }
+            } else if (!isWorkingDay) {
               if (cfg.offDayAsOt && workedMins > graceMins) {
-                offOtMins += workedMins;
+                offOtMins += roundOtTo15Mins(getNetOtMinsAfterBreak(workedMins));
               }
             } else {
               if (effLast < shiftEndMins - graceMins) {
@@ -1562,7 +1617,8 @@
               }
               let dayOt = 0;
               if (cfg.otMode === 'after_end') {
-                dayOt = Math.max(0, effLast - shiftEndMins);
+                const otStartMins = getOtStartMins(shiftType, shiftStartMins);
+                dayOt = Math.max(0, effLast - otStartMins);
               } else {
                 // Exclude early arrivals by counting worked time from Shift Start at earliest
                 const billableStart = Math.max(effFirst, shiftStartMins);
@@ -1570,7 +1626,7 @@
                 dayOt = Math.max(0, billableWorkedMins - shiftDurationMins);
               }
               if (dayOt > graceMins) {
-                regOtMins += dayOt;
+                regOtMins += roundOtTo15Mins(dayOt);
               }
             }
           } else {
@@ -1667,7 +1723,8 @@
           const graceMins = cfg.graceMins || 0;
           const empDaily = state.dailyMap[s.empId] || {};
           const { shiftType, startMins: shiftStartMins, endMins: shiftEndMins, durationMins: shiftDurationMins } = getEffectiveShiftTimes(dateKey, cfg);
-          const isWorkingDay = shiftType !== 'off';
+          const isNightOt = shiftType === 'night_ot';
+          const isWorkingDay = shiftType !== 'off' && !isNightOt;
           const entry = getEffectiveEntryForDate(empDaily, dateKey, shiftType);
 
           if (isWorkingDay) scheduled++;
@@ -1675,7 +1732,7 @@
           if (entry) {
             let effFirst = entry.first;
             let effLast = entry.last;
-            if (shiftType === 'night' && effLast < effFirst) effLast += 1440;
+            if ((shiftType === 'night' || shiftType === 'night_ot') && effLast < effFirst) effLast += 1440;
 
             if (isWorkingDay) {
               present++;
@@ -1690,16 +1747,19 @@
             }
 
             const workedMins = effLast - effFirst;
-            if (!isWorkingDay) {
-              if (cfg.offDayAsOt && workedMins > graceMins) totalOtMins += workedMins;
+            if (isNightOt) {
+              if (workedMins > graceMins) totalOtMins += roundOtTo15Mins(getNetOtMinsAfterBreak(workedMins));
+            } else if (!isWorkingDay) {
+              if (cfg.offDayAsOt && workedMins > graceMins) totalOtMins += roundOtTo15Mins(getNetOtMinsAfterBreak(workedMins));
             } else {
               if (effLast < shiftEndMins - graceMins) earlyOut++;
               const billableStart = Math.max(effFirst, shiftStartMins);
               const billableWorkedMins = Math.max(0, effLast - billableStart);
+              const otStartMins = getOtStartMins(shiftType, shiftStartMins);
               const dayOt = cfg.otMode === 'after_end'
-                ? Math.max(0, effLast - shiftEndMins)
+                ? Math.max(0, effLast - otStartMins)
                 : Math.max(0, billableWorkedMins - shiftDurationMins);
-              if (dayOt > graceMins) totalOtMins += dayOt;
+              if (dayOt > graceMins) totalOtMins += roundOtTo15Mins(dayOt);
             }
           } else if (isWorkingDay) {
             leaves++;
@@ -1887,9 +1947,10 @@
       const grid = document.getElementById('modal-monthly-calendar-grid');
       if (!grid) return;
       if (!state.allDates.length) {
-        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file or click <strong>Sample Data</strong> to configure worker dates.</p>';
+        grid.innerHTML = '<p class="text-xs text-slate-400">Upload an Excel file to configure worker dates.</p>';
         document.getElementById('modal-cal-day-count').textContent = '0';
         document.getElementById('modal-cal-night-count').textContent = '0';
+        document.getElementById('modal-cal-night-ot-count').textContent = '0';
         document.getElementById('modal-cal-off-count').textContent = '0';
         return;
       }
@@ -1902,6 +1963,7 @@
 
       let dayCount = 0;
       let nightCount = 0;
+      let nightOtCount = 0;
       let offCount = 0;
       grid.innerHTML = '';
 
@@ -1913,26 +1975,29 @@
 
         if (shiftType === 'day') dayCount++;
         else if (shiftType === 'night') nightCount++;
+        else if (shiftType === 'night_ot') nightOtCount++;
         else offCount++;
 
         const styles = {
           day: 'bg-white border-emerald-300 text-slate-800 hover:bg-emerald-50 shadow-xs',
           night: 'bg-indigo-600 border-indigo-700 text-white hover:bg-indigo-700 shadow-xs',
+          night_ot: 'bg-amber-500 border-amber-600 text-white hover:bg-amber-600 shadow-xs',
           off: 'bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100'
         };
-        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : 'Off';
+        const labelText = shiftType === 'day' ? '☀️ Day' : shiftType === 'night' ? '🌙 Night' : shiftType === 'night_ot' ? '⚡ OT Night' : 'Off';
+        const shortLabel = shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : shiftType === 'night_ot' ? 'OT Ngt' : 'Off';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → Off)`;
+        btn.title = `${dateKey} (${dayShort}) — ${labelText} (Click to cycle: Day → Night → OT Night → Off)`;
         btn.className = `px-2 py-1 rounded-lg border text-center transition min-w-[52px] cursor-pointer ${styles[shiftType]}`;
         btn.innerHTML = `
-          <div class="text-[9px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
+          <div class="text-[9px] font-semibold uppercase ${shiftType === 'night' ? 'text-indigo-100' : shiftType === 'night_ot' ? 'text-amber-100' : shiftType === 'day' ? 'text-emerald-600' : 'text-rose-500'}">${dayShort}</div>
           <div class="text-[11px] font-bold leading-tight">${dd}/${mm}</div>
-          <div class="text-[8px] font-semibold leading-none mt-0.5">${shiftType === 'day' ? 'Day' : shiftType === 'night' ? 'Night' : 'Off'}</div>
+          <div class="text-[8px] font-semibold leading-none mt-0.5">${shortLabel}</div>
         `;
         btn.addEventListener('click', () => {
-          const nextShift = shiftType === 'day' ? 'night' : shiftType === 'night' ? 'off' : 'day';
+          const nextShift = shiftType === 'day' ? 'night' : shiftType === 'night' ? 'night_ot' : shiftType === 'night_ot' ? 'off' : 'day';
           draftModalDateOverrides[dateKey] = nextShift;
           renderModalMonthlyCalendar();
         });
@@ -1941,6 +2006,7 @@
 
       document.getElementById('modal-cal-day-count').textContent = String(dayCount);
       document.getElementById('modal-cal-night-count').textContent = String(nightCount);
+      document.getElementById('modal-cal-night-ot-count').textContent = String(nightOtCount);
       document.getElementById('modal-cal-off-count').textContent = String(offCount);
     }
 
@@ -1991,7 +2057,8 @@
       tbody.innerHTML = state.allDates.map(dateKey => {
         const dow = getDayOfWeek(dateKey);
         const { shiftType, startMins: shiftStartMins, endMins: shiftEndMins, durationMins: shiftDurationMins } = getEffectiveShiftTimes(dateKey, cfg);
-        const isWorkingDay = shiftType !== 'off';
+        const isNightOt = shiftType === 'night_ot';
+        const isWorkingDay = shiftType !== 'off' && !isNightOt;
         const entry = getEffectiveEntryForDate(empDaily, dateKey, shiftType);
 
         let statusBadge = '';
@@ -2019,9 +2086,12 @@
             const workedMins = entry.last - entry.first;
             workedStr = (workedMins / 60).toFixed(2);
             let dayOt = 0;
-            if (!isWorkingDay) {
+            if (isNightOt) {
+              statusBadge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">OT Night</span>';
+              if (workedMins > graceMins) dayOt = roundOtTo15Mins(getNetOtMinsAfterBreak(workedMins));
+            } else if (!isWorkingDay) {
               statusBadge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">Off-Day Work</span>';
-              if (cfg.offDayAsOt && workedMins > graceMins) dayOt = workedMins;
+              if (cfg.offDayAsOt && workedMins > graceMins) dayOt = roundOtTo15Mins(getNetOtMinsAfterBreak(workedMins));
             } else {
               statusBadge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Present</span>';
               if (entry.last < shiftEndMins - graceMins) {
@@ -2030,10 +2100,12 @@
               }
               const billableStart = Math.max(entry.first, shiftStartMins);
               const billableWorkedMins = Math.max(0, entry.last - billableStart);
+              const otStartMins = getOtStartMins(shiftType, shiftStartMins);
               dayOt = cfg.otMode === 'after_end'
-                ? Math.max(0, entry.last - shiftEndMins)
+                ? Math.max(0, entry.last - otStartMins)
                 : Math.max(0, billableWorkedMins - shiftDurationMins);
               if (dayOt <= graceMins) dayOt = 0;
+              else dayOt = roundOtTo15Mins(dayOt);
             }
             otStr = (dayOt / 60).toFixed(2);
           }
@@ -2041,14 +2113,14 @@
           if (isWorkingDay) {
             statusBadge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Leave</span>';
           } else {
-            statusBadge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">Off Day</span>';
+            statusBadge = '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">' + (isNightOt ? 'OT Night' : 'Off Day') + '</span>';
           }
         }
 
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-2.5 font-medium text-slate-900 whitespace-nowrap">${dateKey}</td>
-            <td class="px-4 py-2.5 text-slate-500">${DAY_NAMES_BY_INDEX[dow]}${shiftType === 'night' ? ' <span class="text-[10px] font-semibold text-indigo-600">🌙</span>' : ''}</td>
+            <td class="px-4 py-2.5 text-slate-500">${DAY_NAMES_BY_INDEX[dow]}${shiftType === 'night' ? ' <span class="text-[10px] font-semibold text-indigo-600">🌙</span>' : shiftType === 'night_ot' ? ' <span class="text-[10px] font-semibold text-amber-600">⚡</span>' : ''}</td>
             <td class="px-4 py-2.5 text-center">${statusBadge}</td>
             <td class="px-4 py-2.5 text-center font-mono text-xs">${firstStr}</td>
             <td class="px-4 py-2.5 text-center font-mono text-xs">${lastStr}</td>
@@ -2310,6 +2382,7 @@
         state.offDates.clear();
         state.forcedWorkDates.clear();
         state.nightDates.clear();
+        state.nightOtDates.clear();
         renderMonthlyCalendar();
         recalculateAll();
         if (window.saveSettingsToCloud) window.saveSettingsToCloud();
