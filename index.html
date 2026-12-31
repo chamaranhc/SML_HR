@@ -897,6 +897,20 @@
       return timeStrToMins('17:30');
     }
 
+    // Regular OT calculation:
+    // - Day shift: must clock out at or after 17:30 (5:30 PM) to qualify,
+    //   and OT is counted from shiftEndMins (e.g., 17:00 shift end + 17:45 out = 45 mins OT).
+    // - Night shift: OT is counted from 04:45 AM next day.
+    function calculateRegularOtMins(shiftType, shiftStartMins, shiftEndMins, effLast) {
+      if (shiftType === 'night') {
+        const nightOtStart = getOtStartMins(shiftType, shiftStartMins);
+        return Math.max(0, effLast - nightOtStart);
+      }
+      const dayOtEligibilityMins = timeStrToMins('17:30');
+      if (effLast < dayOtEligibilityMins) return 0;
+      return Math.max(0, effLast - shiftEndMins);
+    }
+
     function formatDateKey(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1617,8 +1631,7 @@
               }
               let dayOt = 0;
               if (cfg.otMode === 'after_end') {
-                const otStartMins = getOtStartMins(shiftType, shiftStartMins);
-                dayOt = Math.max(0, effLast - otStartMins);
+                dayOt = calculateRegularOtMins(shiftType, shiftStartMins, shiftEndMins, effLast);
               } else {
                 // Exclude early arrivals by counting worked time from Shift Start at earliest
                 const billableStart = Math.max(effFirst, shiftStartMins);
@@ -1755,9 +1768,8 @@
               if (effLast < shiftEndMins - graceMins) earlyOut++;
               const billableStart = Math.max(effFirst, shiftStartMins);
               const billableWorkedMins = Math.max(0, effLast - billableStart);
-              const otStartMins = getOtStartMins(shiftType, shiftStartMins);
               const dayOt = cfg.otMode === 'after_end'
-                ? Math.max(0, effLast - otStartMins)
+                ? calculateRegularOtMins(shiftType, shiftStartMins, shiftEndMins, effLast)
                 : Math.max(0, billableWorkedMins - shiftDurationMins);
               if (dayOt > graceMins) totalOtMins += roundOtTo15Mins(dayOt);
             }
@@ -2100,9 +2112,8 @@
               }
               const billableStart = Math.max(entry.first, shiftStartMins);
               const billableWorkedMins = Math.max(0, entry.last - billableStart);
-              const otStartMins = getOtStartMins(shiftType, shiftStartMins);
               dayOt = cfg.otMode === 'after_end'
-                ? Math.max(0, entry.last - otStartMins)
+                ? calculateRegularOtMins(shiftType, shiftStartMins, shiftEndMins, entry.last)
                 : Math.max(0, billableWorkedMins - shiftDurationMins);
               if (dayOt <= graceMins) dayOt = 0;
               else dayOt = roundOtTo15Mins(dayOt);
